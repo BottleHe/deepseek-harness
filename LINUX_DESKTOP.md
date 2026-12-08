@@ -86,7 +86,7 @@ pnpm exec vitest run apps/desktop/tests/desktop-build-paths.spec.ts apps/desktop
 - `apps/desktop/scripts/desktop-build-paths.mjs` / `.d.mts` 的 `SUPPORTED_TARGETS` 与平台映射
 - `apps/desktop/scripts/prepare-runtime.ts`、`prepare-dsh.ts` 的 Electron 可执行文件三段路径
 - `apps/desktop/scripts/electron-builder-config.mjs` 的 `linux` 段（icon / executableName / syncDesktopName）与 `extraMetadata.desktopName`
-- `apps/desktop/patches/libreoffice-kit@0.1.5.patch`：若上游升级 `@deepseek-ai/libreoffice-kit` 版本，需同步 `runtime-patch-policy.ts` 中的 spec 并按新版本内容重新生成补丁（修的是 asar 环境下 `lstatSync(…, { throwIfNoEntry: false })` 返回 `null` 导致 Linux WASM 引擎回退失效的问题；上游修复该问题后可直接删除补丁）
+- `apps/desktop/patches/libreoffice-kit@0.2.4.patch`：若上游升级 `@deepseek-ai/libreoffice-kit` 版本，需同步 `runtime-patch-policy.ts` 中的 spec 并按新版本内容重新生成补丁（修的是 asar 环境下 `lstatSync(…, { throwIfNoEntry: false })` 返回 `null` 导致 Linux WASM 引擎回退失效的问题；上游修复该问题后可直接删除补丁）
 
 ## 本分支改动清单
 
@@ -104,7 +104,7 @@ pnpm exec vitest run apps/desktop/tests/desktop-build-paths.spec.ts apps/desktop
 | `src/main.ts` 宿主崩溃恢复 + `src/update-journal.ts` | 运行中的工作区遇到宿主意外退出时自动重启宿主并重载工作区页面（预算内不弹致命对话框），复用更新安装的恢复路径；诊断照常写入崩溃报告，更新日志新增 `host-restarted` |
 | `scripts/runtime-file-policy.ts` + `packages/attachment/attachment-local/package.json` + `tests/fixtures/runtime-payload-smoke.mjs` | Linux 改用 sharp 的 WebAssembly 后端：attachment-local 显式携带 `@img/sharp-wasm32`，运行时文件策略按目标平台剔除另一侧后端，打包冒烟断言后端解析与图像往返，根除原生 sharp 双 GLib 冲突导致的宿主崩溃 |
 | `apps/desktop/scripts/install-linux-desktop.sh` | 启动器条目补 `StartupWMClass=deepseek-harness`，运行中的窗口与条目正确关联 |
-| `apps/desktop/scripts/runtime-patch-policy.ts` + `apps/desktop/patches/libreoffice-kit@0.1.5.patch` | 运行时专用补丁：修复 asar 下 LibreOfficeKit Linux WASM 引擎回退 |
+| `apps/desktop/scripts/runtime-patch-policy.ts` + `apps/desktop/patches/libreoffice-kit@0.2.4.patch` | 运行时专用补丁：修复 asar 下 LibreOfficeKit Linux WASM 引擎回退 |
 | `apps/desktop/scripts/desktop-upload-plan.ts`、`upload-target.ts`、`desktop-edgeone.ts`、`retain-desktop-ci.ts`、`development-project.ts` | 上传/公证/CI 保留流程保持 mac/win-only（类型收窄为 `DesktopAutoUpdateTarget`）；dev 启动放宽为 `DesktopBuildTarget` |
 | `apps/desktop/scripts/seed-runtime-download-cache.py` | 镜像预填充下载缓存辅助脚本 |
 | `apps/desktop/package.json`、`package.json` | `package:linux:x64:unsigned[:dir]` 脚本 |
